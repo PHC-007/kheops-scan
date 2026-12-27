@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KHÉOPS Scan stock 3</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>KHÉOPS Scan stock 4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1A5276">
 <link rel="icon" href="icon-192.png">
@@ -17,18 +17,34 @@ label{font-size:13px;color:#5d6d7e}.des{font-weight:700;color:#1A5276;font-size:
 .ln button{border:1px solid #b03a2e;color:#b03a2e;background:#fff;border-radius:8px;padding:6px 10px;font-size:16px}
 .hd.sor{background:#CA6F1E}.sw{display:flex;gap:8px;margin:0 0 6px}.sw button{flex:1;border:2px solid #9aa7b5;background:#fff;border-radius:10px;padding:12px;font-size:18px;font-weight:700;color:#5d6d7e}.sw button.e.on{background:#1E8449;border-color:#1E8449;color:#fff}.sw button.s.on{background:#CA6F1E;border-color:#CA6F1E;color:#fff}.co{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #d5dbe2;border-radius:10px;padding:12px;margin:6px 0;font-size:18px}.co.on{border-color:#CA6F1E;background:#FDEBD0}.co.z{opacity:.4}.bd{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px}.bd.e{background:#D5F5E3;color:#1E8449}.bd.s{background:#FDEBD0;color:#A04000}#stk{font-size:13px;color:#5d6d7e;margin:6px 0}#stk.old{color:#CA6F1E;font-weight:700}#msg{margin:8px 0;min-height:20px;font-weight:700}.ko{color:#b03a2e}.ok{color:#1E8449}
 #cam{position:fixed;inset:0;background:#000;z-index:10;display:none;flex-direction:column}#cam video{flex:1;width:100%;object-fit:cover}#cam .b{margin:10px}
+.hd.stk{background:#12355b}
+#pHome{background:#12355b;color:#fff;min-height:100vh;text-align:center;padding:12vh 30px 30px}#pHome img{width:150px;height:150px}#pHome h1{letter-spacing:3px;font-size:28px;margin:18px 0 50px}#pHome .b{color:#12355b;font-size:26px;font-weight:700;padding:24px;margin:16px 0;border:0}
+.ret{border:0;background:none;color:#1A5276;font-size:16px;font-weight:700;padding:0 0 10px}
+#pQte{padding:10px 14px 60vh}#pQte .des{margin:0 0 4px}#pQte input{font-size:20px!important;padding:8px 12px;margin:2px 0 6px}#pQte .b{padding:10px;font-size:16px;margin:6px 0}#pQte .co{padding:8px 10px;font-size:16px;margin:4px 0}#pQte .co.plie{display:none}#pQte .co.chg::after{content:"Changer";text-decoration:underline;font-size:13px;margin-left:8px}
+.art{background:#fff;border-radius:10px;padding:12px;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:center}.art small{display:block;color:#5d6d7e;margin-top:4px}.art em{font-style:normal;font-size:19px;font-weight:700;color:#12355b;white-space:nowrap}
 </style></head><body>
 <div class="hd" id="hd"><span id="hdT">📦 Scan stock</span><span id="cpt">0 scan</span></div>
 
-<div class="pg on" id="pAcc">
+<div class="pg on" id="pHome">
+ <img src="icon-192.png" alt=""><h1>KHEOPS SCAN</h1>
+ <button class="b" id="hScan">Scan</button>
+ <button class="b" id="hStk">Stock</button>
+</div>
+
+<div class="pg" id="pStk">
+ <button class="ret" id="sRet">‹ Accueil</button>
+ <button class="b" id="bStk">📥 Charger le stock</button><div id="stk"></div><div id="msg2"></div><input type="file" id="fs" accept=".json,application/json" style="display:none">
+ <input type="search" id="rech" placeholder="Rechercher un article…" style="font-size:17px;margin-top:10px">
+ <div id="arts"></div>
+</div>
+
+<div class="pg" id="pAcc">
+ <button class="ret" id="aRet">‹ Accueil</button>
  <div class="sw"><button class="e on" id="mE">➕ Entrée</button><button class="s" id="mS">➖ Sortie</button></div>
  <button class="b p big" id="bScan">📷 Scanner un QR</button>
- <button class="b g" id="bLive" style="display:none">🎥 Scan en direct</button>
  <div id="msg"></div>
- <button class="b" id="bStk">📥 Charger le stock</button><div id="stk"></div><input type="file" id="fs" accept=".json,application/json" style="display:none">
  <button class="b" id="bListe">📋 Voir la liste</button>
  <button class="b p" id="bPart">📤 Partager les scans</button>
- <button class="b" id="bExp" style="padding:8px;font-size:14px">⬇ Exporter le JSON (téléchargement)</button>
  <input type="file" id="fi" accept="image/*" capture="environment" style="display:none">
 </div>
 
@@ -49,14 +65,12 @@ label{font-size:13px;color:#5d6d7e}.des{font-weight:700;color:#1A5276;font-size:
 <div class="pg" id="pLst">
  <div id="lst"></div>
  <button class="b p" id="lPart">📤 Partager les scans</button>
- <button class="b" id="lExp" style="padding:8px;font-size:14px">⬇ Exporter le JSON (téléchargement)</button>
  <button class="b" id="lUndo">↩ Annuler le dernier</button>
  <button class="b g" id="lScan">📷 Scanner un QR</button>
  <button class="b r" id="lVid">Vider la liste</button>
  <button class="b" id="lRet">Retour</button>
 </div>
 
-<div id="cam"><video id="vid" playsinline muted></video><button class="b" id="camX">Annuler</button></div>
 
 <script>(function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
@@ -10169,15 +10183,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   function nb(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
   function charge() { try { L = JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { L = []; } try { mode = localStorage.getItem(KM) === 'sortie' ? 'sortie' : 'entree'; } catch (e) {} try { STK = JSON.parse(localStorage.getItem(KS) || 'null'); } catch (e) { STK = null; } }
   function sauve() { try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) {} $('cpt').textContent = L.length + (L.length > 1 ? ' scans' : ' scan'); }
-  function page(p) { ['pAcc', 'pQte', 'pLst'].forEach(function (x) { $(x).className = 'pg' + (x === p ? ' on' : ''); }); window.scrollTo(0, 0); }
-  function msg(t, ko) { $('msg').textContent = t || ''; $('msg').className = ko ? 'ko' : 'ok'; }
+  function page(p) { ['pHome', 'pStk', 'pAcc', 'pQte', 'pLst'].forEach(function (x) { $(x).className = 'pg' + (x === p ? ' on' : ''); }); $('hd').style.display = p === 'pHome' ? 'none' : ''; $('cpt').style.display = p === 'pStk' ? 'none' : ''; majMode(); if (p === 'pStk') { $('hd').className = 'hd stk'; $('hdT').textContent = '📦 Stock'; } window.scrollTo(0, 0); }
+  function msg(t, ko) { ['msg', 'msg2'].forEach(function (i) { $(i).textContent = t || ''; $(i).className = ko ? 'ko' : 'ok'; }); }
   function majMode() {
     var s = mode === 'sortie'; $('mE').className = 'e' + (s ? '' : ' on'); $('mS').className = 's' + (s ? ' on' : ''); $('hd').className = 'hd' + (s ? ' sor' : ''); $('hdT').textContent = s ? '📦 Scan : SORTIE' : '📦 Scan : ENTRÉE';
   }
   function setMode(m) { mode = m; try { localStorage.setItem(KM, m); } catch (e) {} majMode(); msg(''); }
   $('mE').onclick = function () { setMode('entree'); }; $('mS').onclick = function () { setMode('sortie'); };
   function majStock() {
-    var el = $('stk'); if (!STK) { el.className = ''; el.textContent = 'Stock non chargé : nécessaire pour les sorties.'; return; }
+    var el = $('stk'); if (!STK) { el.className = ''; el.textContent = 'Stock non chargé : appuie sur « Charger le stock ».'; return; }
     var m = String(STK.date || '').match(/(\d+)\/(\d+)\/(\d+)/), age = 0; if (m) age = Math.floor((Date.now() - new Date(+m[3], +m[2] - 1, +m[1]).getTime()) / 86400000);
     el.className = age >= 3 ? 'old' : ''; el.textContent = 'Stock du ' + (STK.date || '?') + ' : ' + STK.articles.length + ' articles' + (age >= 3 ? ' (ancien : ' + age + ' jours)' : '');
   }
@@ -10189,7 +10203,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (!J || J.kheopsStock !== 1 || !Array.isArray(J.articles)) { msg('Ce n\'est pas le fichier stock-telephone.json de Khéops.', true); return; }
       if (L.length && confirm('Ce nouveau stock tient-il déjà compte des ' + L.length + ' scans de la liste ?\nOK = vider la liste. Annuler = garder les scans.')) { L = []; sauve(); }
       STK = J; try { localStorage.setItem(KS, JSON.stringify(J)); } catch (e) { msg('Stock chargé mais non mémorisé (mémoire pleine).', true); majStock(); return; }
-      majStock(); msg('✔ Stock chargé : ' + J.articles.length + ' articles.');
+      majStock(); rendreStock(); msg('✔ Stock chargé : ' + J.articles.length + ' articles.');
     };
     r.readAsText(f);
   };
@@ -10219,7 +10233,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('qLab').textContent = s ? 'Quantité à sortir' + (ART && ART.u === 'barre' ? ' (barres)' : '') : 'Quantité reçue' + (ART && ART.u === 'barre' ? ' (barres)' : '');
     $('qOk').className = 'b ' + (s ? 'r2' : 'g'); $('qOk').style.cssText = s ? 'background:#CA6F1E;color:#fff;border-color:#CA6F1E;font-weight:700' : '';
     if (s) {
-      if (!STK) { $('qInfo').textContent = 'Stock non chargé : charge d\'abord stock-telephone.json.'; $('qBloc').style.display = 'none'; $('qCh').innerHTML = ''; }
+      if (!STK) { $('qInfo').textContent = 'Stock non chargé : va dans Accueil, puis Stock, puis « Charger le stock ».'; $('qBloc').style.display = 'none'; $('qCh').innerHTML = ''; }
       else if (!ART) { $('qInfo').textContent = 'Article introuvable dans le stock chargé.'; $('qBloc').style.display = 'none'; $('qCh').innerHTML = ''; }
       else {
         var tot = 0, lg = ART.lignes.filter(function (l) { return true; }); lg.forEach(function (l) { tot += dispo(ART, l); });
@@ -10227,25 +10241,30 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         $('qCh').innerHTML = lg.map(function (l, i) { var d = dispo(ART, l); return '<div class="co' + (d <= 0 ? ' z' : '') + '" data-i="' + i + '"><span>' + (l.co ? 'Coulée <b>' + esc(l.co) + '</b>' : 'Sans coulée') + '</span><b>dispo ' + nb(d) + '</b></div>'; }).join('') || '<div style="color:#b03a2e">Aucune coulée en stock.</div>';
         var ok = lg.filter(function (l) { return dispo(ART, l) > 0; }); if (ok.length === 1) CH = ok[0];
         rendCh(lg);
-        $('qCh').querySelectorAll('.co').forEach(function (e) { e.onclick = function () { var l = lg[+e.getAttribute('data-i')]; if (dispo(ART, l) <= 0) return; CH = l; rendCh(lg); $('qQte').focus(); }; });
+        $('qCh').querySelectorAll('.co').forEach(function (e) { e.onclick = function () { var l = lg[+e.getAttribute('data-i')]; if (dispo(ART, l) <= 0) return; if (CH === l && lg.length > 1) { CH = null; rendCh(lg); return; } CH = l; rendCh(lg); $('qQte').focus(); }; });
       }
     } else { $('qInfo').textContent = ART ? 'Retrouvé dans le stock chargé' : 'Retrouvé par le QR code'; $('qBloc').style.display = ''; }
     page('pQte'); setTimeout(function () { if ($('qBloc').style.display !== 'none') $('qQte').focus(); }, 80);
   }
-  function rendCh(lg) { $('qCh').querySelectorAll('.co').forEach(function (e, i) { e.className = 'co' + (dispo(ART, lg[i]) <= 0 ? ' z' : '') + (CH === lg[i] ? ' on' : ''); }); if (CH) $('qLab').textContent = 'Quantité à sortir (max ' + nb(dispo(ART, CH)) + ')' + (ART.u === 'barre' ? ' (barres)' : ''); }
+  function rendCh(lg) { $('qCh').querySelectorAll('.co').forEach(function (e, i) { e.className = 'co' + (dispo(ART, lg[i]) <= 0 ? ' z' : '') + (CH === lg[i] ? ' on' : '') + (CH && CH !== lg[i] ? ' plie' : '') + (CH === lg[i] && lg.length > 1 ? ' chg' : ''); }); if (CH) $('qLab').textContent = 'Quantité à sortir (max ' + nb(dispo(ART, CH)) + ')' + (ART.u === 'barre' ? ' (barres)' : ''); }
   function ouvrirScan() { $('fi').value = ''; $('fi').click(); }
   $('fi').onchange = function () { if ($('fi').files && $('fi').files[0]) lireImage($('fi').files[0]); };
   $('bScan').onclick = ouvrirScan; $('lScan').onclick = function () { page('pAcc'); ouvrirScan(); };
-  var flux = null, boucle = null;
-  if (window.BarcodeDetector && window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('bLive').style.display = '';
-  function stopCam() { clearTimeout(boucle); if (flux) flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; $('cam').style.display = 'none'; }
-  function live() {
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
-      flux = s; var v = $('vid'); v.srcObject = s; v.play(); $('cam').style.display = 'flex'; var d = new BarcodeDetector({ formats: ['qr_code'] });
-      (function tour() { if (!flux) return; d.detect(v).then(function (r) { if (r && r[0]) { var t = r[0].rawValue; stopCam(); trouve(t); } else boucle = setTimeout(tour, 200); }).catch(function () { boucle = setTimeout(tour, 300); }); })();
-    }).catch(function () { msg('Appareil photo refusé : utilise « Scanner un QR ».', true); });
+  function cale() { setTimeout(function () { if ($('pQte').className.indexOf('on') > -1) $('qDes').scrollIntoView({ block: 'start' }); }, 350); }
+  ['qQte', 'qCo', 'qMo'].forEach(function (i) { $(i).addEventListener('focus', cale); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { var a = document.activeElement; if (a && /^q(Qte|Co|Mo)$/.test(a.id)) cale(); });
+  function rendreStock() {
+    var k = nrm($('rech').value), A = STK ? STK.articles.filter(function (a) { return nrm(a.des).indexOf(k) > -1; }) : [];
+    A.sort(function (a, b) { return String(a.des).localeCompare(String(b.des), 'fr', { numeric: true }); });
+    $('arts').innerHTML = A.map(function (a) {
+      var t = 0, d = []; (a.lignes || []).forEach(function (l) { t += +l.q || 0; if (l.co) d.push('Coulée ' + esc(l.co) + ' : ' + nb(l.q)); });
+      return '<div class="art"><div><b>' + esc(a.des) + '</b><small>' + d.join(' · ') + '</small></div><em>' + nb(t) + (a.u === 'barre' ? ' barres' : '') + '</em></div>';
+    }).join('') || (STK ? '<div style="padding:20px;text-align:center;color:#5d6d7e">Aucun article.</div>' : '');
   }
-  $('bLive').onclick = live; $('camX').onclick = stopCam;
+  $('rech').oninput = rendreStock;
+  $('hScan').onclick = function () { msg(''); page('pAcc'); };
+  $('hStk').onclick = function () { msg(''); majStock(); rendreStock(); page('pStk'); };
+  $('aRet').onclick = $('sRet').onclick = function () { page('pHome'); };
   function valide(suite) {
     var q = parseFloat($('qQte').value), s = mode === 'sortie', er = $('qErr'); er.textContent = '';
     if (s && !CH) { er.textContent = 'Choisis une coulée.'; return; }
@@ -10268,11 +10287,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   function nomFichier() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return 'scans-stock-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.json'; }
   function contenu() { return JSON.stringify({ kheopsScan: 2, date: new Date().toISOString(), lignes: L }, null, 1); }
   function telecharge(nom, txt) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); }
-  function exporter() {
-    if (!L.length) { msg('Aucun scan à exporter.', true); return; }
-    var nom = nomFichier(); telecharge(nom, contenu()); msg('✔ ' + nom + ' enregistré (' + L.length + ' lignes).');
-  }
-  function apresPartage(nom) { var n = L.length; if (confirm('✔ Scans partagés (' + n + ' lignes).\nVider la liste maintenant ?')) { L = []; sauve(); rendreListe(); msg('✔ ' + nom + ' partagé. Liste vidée.'); } else msg('✔ ' + nom + ' partagé (' + n + ' lignes).'); }
+    function apresPartage(nom) { var n = L.length; if (confirm('✔ Scans partagés (' + n + ' lignes).\nVider la liste maintenant ?')) { L = []; sauve(); rendreListe(); msg('✔ ' + nom + ' partagé. Liste vidée.'); } else msg('✔ ' + nom + ' partagé (' + n + ' lignes).'); }
   function partager() {
     if (!L.length) { msg('Aucun scan à partager.', true); return; }
     var nom = nomFichier(), txt = contenu(), essais = [new File([txt], nom, { type: 'application/json' }), new File([txt], nom, { type: 'text/plain' })], f = null;
@@ -10283,8 +10298,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       telecharge(nom, txt); msg('Partage refusé : ' + nom + ' téléchargé à la place.', true);
     });
   }
-  $('bExp').onclick = exporter; $('lExp').onclick = exporter; $('bPart').onclick = partager; $('lPart').onclick = partager;
-  charge(); sauve(); majMode(); majStock();
+  $('bPart').onclick = partager; $('lPart').onclick = partager;
+  charge(); sauve(); majStock(); page('pHome');
 })();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body></html>
