@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>KHÉOPS Scan stock 4</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>KHÉOPS Scan stock 5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1A5276">
 <link rel="icon" href="icon-192.png">
@@ -19,7 +19,7 @@ label{font-size:13px;color:#5d6d7e}.des{font-weight:700;color:#1A5276;font-size:
 #cam{position:fixed;inset:0;background:#000;z-index:10;display:none;flex-direction:column}#cam video{flex:1;width:100%;object-fit:cover}#cam .b{margin:10px}
 .hd.stk{background:#12355b}
 #pHome{background:#12355b;color:#fff;min-height:100vh;text-align:center;padding:12vh 30px 30px}#pHome img{width:150px;height:150px}#pHome h1{letter-spacing:3px;font-size:28px;margin:18px 0 50px}#pHome .b{color:#12355b;font-size:26px;font-weight:700;padding:24px;margin:16px 0;border:0}
-.ret{border:0;background:none;color:#1A5276;font-size:16px;font-weight:700;padding:0 0 10px}
+.ret{display:block;border:2px solid #1A5276;background:#fff;border-radius:10px;color:#1A5276;font-size:19px;font-weight:700;padding:9px 18px;margin:0 0 10px}
 #pQte{padding:10px 14px 60vh}#pQte .des{margin:0 0 4px}#pQte input{font-size:20px!important;padding:8px 12px;margin:2px 0 6px}#pQte .b{padding:10px;font-size:16px;margin:6px 0}#pQte .co{padding:8px 10px;font-size:16px;margin:4px 0}#pQte .co.plie{display:none}#pQte .co.chg::after{content:"Changer";text-decoration:underline;font-size:13px;margin-left:8px}
 .art{background:#fff;border-radius:10px;padding:12px;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:center}.art small{display:block;color:#5d6d7e;margin-top:4px}.art em{font-style:normal;font-size:19px;font-weight:700;color:#12355b;white-space:nowrap}
 </style></head><body>
@@ -33,7 +33,8 @@ label{font-size:13px;color:#5d6d7e}.des{font-weight:700;color:#1A5276;font-size:
 
 <div class="pg" id="pStk">
  <button class="ret" id="sRet">‹ Accueil</button>
- <button class="b" id="bStk">📥 Charger le stock</button><div id="stk"></div><div id="msg2"></div><input type="file" id="fs" accept=".json,application/json" style="display:none">
+ <button class="b dos" id="bDos" style="display:none;font-size:15px"></button>
+ <button class="b p" id="bStk">📥 Charger le stock</button><button class="ret" id="bMain" style="display:none;margin:0 auto;border:0;background:none;font-size:15px">Choisir un fichier à la main</button><div id="stk"></div><div id="msg2"></div><input type="file" id="fs" accept=".json,application/json" style="display:none">
  <input type="search" id="rech" placeholder="Rechercher un article…" style="font-size:17px;margin-top:10px">
  <div id="arts"></div>
 </div>
@@ -44,6 +45,7 @@ label{font-size:13px;color:#5d6d7e}.des{font-weight:700;color:#1A5276;font-size:
  <button class="b p big" id="bScan">📷 Scanner un QR</button>
  <div id="msg"></div>
  <button class="b" id="bListe">📋 Voir la liste</button>
+ <button class="b g sav" id="bSav" style="display:none"></button>
  <button class="b p" id="bPart">📤 Partager les scans</button>
  <input type="file" id="fi" accept="image/*" capture="environment" style="display:none">
 </div>
@@ -64,6 +66,7 @@ label{font-size:13px;color:#5d6d7e}.des{font-weight:700;color:#1A5276;font-size:
 
 <div class="pg" id="pLst">
  <div id="lst"></div>
+ <button class="b g sav" id="lSav" style="display:none"></button>
  <button class="b p" id="lPart">📤 Partager les scans</button>
  <button class="b" id="lUndo">↩ Annuler le dernier</button>
  <button class="b g" id="lScan">📷 Scanner un QR</button>
@@ -10195,18 +10198,42 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var m = String(STK.date || '').match(/(\d+)\/(\d+)\/(\d+)/), age = 0; if (m) age = Math.floor((Date.now() - new Date(+m[3], +m[2] - 1, +m[1]).getTime()) / 86400000);
     el.className = age >= 3 ? 'old' : ''; el.textContent = 'Stock du ' + (STK.date || '?') + ' : ' + STK.articles.length + ' articles' + (age >= 3 ? ' (ancien : ' + age + ' jours)' : '');
   }
-  $('bStk').onclick = function () { $('fs').value = ''; $('fs').click(); };
+  function choisirFichier() { $('fs').value = ''; $('fs').click(); }
+  $('bStk').onclick = function () { if (DOS) lireDossier(); else choisirFichier(); }; $('bMain').onclick = choisirFichier;
   $('fs').onchange = function () {
     var f = $('fs').files && $('fs').files[0]; if (!f) return; var r = new FileReader();
-    r.onload = function () {
-      var J; try { J = JSON.parse(r.result); } catch (e) { msg('Fichier illisible.', true); return; }
+    r.onload = function () { appliquer(r.result); };
+    r.readAsText(f);
+  };
+  function appliquer(texte) {
+      var J; try { J = JSON.parse(texte); } catch (e) { msg('Fichier illisible.', true); return; }
       if (!J || J.kheopsStock !== 1 || !Array.isArray(J.articles)) { msg('Ce n\'est pas le fichier stock-telephone.json de Khéops.', true); return; }
       if (L.length && confirm('Ce nouveau stock tient-il déjà compte des ' + L.length + ' scans de la liste ?\nOK = vider la liste. Annuler = garder les scans.')) { L = []; sauve(); }
       STK = J; try { localStorage.setItem(KS, JSON.stringify(J)); } catch (e) { msg('Stock chargé mais non mémorisé (mémoire pleine).', true); majStock(); return; }
       majStock(); rendreStock(); msg('✔ Stock chargé : ' + J.articles.length + ' articles.');
-    };
-    r.readAsText(f);
-  };
+  }
+  /* V5 : dossier du téléphone */
+  var DOS = null, DOSOK = typeof window.showDirectoryPicker === 'function';
+  function idb(mode, fn) { return new Promise(function (res, rej) { var r = indexedDB.open('kscan', 1); r.onupgradeneeded = function () { r.result.createObjectStore('h'); }; r.onerror = function () { rej(r.error); }; r.onsuccess = function () { try { var t = r.result.transaction('h', mode), q = fn(t.objectStore('h')); t.oncomplete = function () { res(q && q.result); }; t.onerror = function () { rej(t.error); }; } catch (x) { rej(x); } }; }); }
+  function majDos() {
+    if (!DOSOK) return; $('bDos').style.display = ''; $('bDos').textContent = DOS ? '📁 Dossier : ' + DOS.name + ' (changer)' : '📁 Choisir le dossier du téléphone'; $('bMain').style.display = DOS ? 'block' : 'none';
+    ['bSav', 'lSav'].forEach(function (i) { $(i).style.display = ''; $(i).textContent = DOS ? '💾 Enregistrer dans « ' + DOS.name + ' »' : '💾 Enregistrer dans un dossier'; });
+  }
+  function choisirDos() { return window.showDirectoryPicker({ mode: 'readwrite', startIn: 'documents' }).then(function (h) { DOS = h; idb('readwrite', function (st) { return st.put(h, 'dir'); }).catch(function () {}); majDos(); msg('✔ Dossier choisi : ' + h.name); return h; }); }
+  function acces() { var h = DOS; return h.queryPermission({ mode: 'readwrite' }).then(function (p) { return p === 'granted' ? p : h.requestPermission({ mode: 'readwrite' }); }).then(function (p) { if (p !== 'granted') throw new Error('autorisation refusée'); return h; }); }
+  function lireDossier() { acces().then(function (h) { return h.getFileHandle('stock-telephone.json'); }).then(function (f) { return f.getFile(); }).then(function (f) { return f.text(); }).then(appliquer).catch(function (e) { msg(e && e.name === 'NotFoundError' ? 'stock-telephone.json est absent du dossier « ' + DOS.name + ' ».' : 'Dossier illisible : utilise « Choisir un fichier à la main ».', true); }); }
+  function enregistrerDos() {
+    if (!L.length) { msg('Aucun scan à enregistrer.', true); return; }
+    if (!DOS) { choisirDos().then(function () { msg('✔ Dossier choisi. Appuie encore sur « Enregistrer ».'); }).catch(function () {}); return; }
+    var nom = nomFichier(), txt = contenu();
+    acces().then(function (h) { return h.getFileHandle(nom, { create: true }); }).then(function (f) { return f.createWritable().then(function (w) { return w.write(txt).then(function () { return w.close(); }); }).then(function () { return f.getFile(); }); }).then(function (f) { return f.text(); }).then(function (lu) {
+      if (lu !== txt) throw new Error('fichier incomplet');
+      var n = L.length; if (confirm('✔ ' + nom + ' enregistré dans « ' + DOS.name + ' » (' + n + ' lignes).\nVider la liste maintenant ?')) { L = []; sauve(); rendreListe(); } msg('✔ ' + nom + ' enregistré.');
+    }).catch(function () { var t = 'Enregistrement impossible : la liste est gardée. Utilise « Partager les scans ».'; msg(t, true); alert(t); });
+  }
+  $('bDos').onclick = function () { choisirDos().catch(function () {}); }; $('bSav').onclick = $('lSav').onclick = enregistrerDos;
+  if (DOSOK) idb('readonly', function (st) { return st.get('dir'); }).then(function (h) { DOS = h || null; majDos(); }, function () {});
+  majDos();
   function dec(c) { return window.jsQR ? (function () { var x = c.getContext('2d').getImageData(0, 0, c.width, c.height), r = jsQR(x.data, x.width, x.height, { inversionAttempts: 'attemptBoth' }); return r ? r.data : ''; })() : ''; }
   function lireImage(file) {
     msg('Lecture…'); var img = new Image(), u = URL.createObjectURL(file);
